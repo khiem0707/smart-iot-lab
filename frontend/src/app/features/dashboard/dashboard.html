@@ -1,0 +1,174 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Smart IoT Lab</p>
+      <h1>Dashboard giám sát chiếu sáng và đồng hồ nước</h1>
+    </div>
+    <div class="system-status">
+      <span class="dot online"></span>
+      Mock realtime mode
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <article class="kpi-card">
+      <span>Tổng đèn</span>
+      <strong>{{ summary.totalLights }}</strong>
+    </article>
+    <article class="kpi-card">
+      <span>Đèn online</span>
+      <strong>{{ summary.onlineLights }}/{{ summary.totalLights }}</strong>
+    </article>
+    <article class="kpi-card danger">
+      <span>Cảnh báo</span>
+      <strong>{{ summary.activeAlarms }}</strong>
+    </article>
+    <article class="kpi-card">
+      <span>Công suất hiện tại</span>
+      <strong>{{ summary.currentPowerW }} W</strong>
+    </article>
+    <article class="kpi-card">
+      <span>Điện năng hôm nay</span>
+      <strong>{{ summary.energyKwhToday | number: '1.2-2' }} kWh</strong>
+    </article>
+    <article class="kpi-card success">
+      <span>Tiết kiệm hôm nay</span>
+      <strong>{{ summary.savingKwhToday | number: '1.2-2' }} kWh</strong>
+    </article>
+    <article class="kpi-card water">
+      <span>Nước tiêu thụ hôm nay</span>
+      <strong>{{ summary.waterConsumptionTodayM3 | number: '1.2-2' }} m³</strong>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel lighting-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Sơ đồ 6 đèn ảo</h2>
+          <p>Điều khiển từng đèn hoặc theo cụm G01/G02.</p>
+        </div>
+        <div class="group-actions">
+          <button (click)="setGroupBrightness('G01', 30)">G01 30%</button>
+          <button (click)="setGroupBrightness('G01', 100)">G01 100%</button>
+          <button (click)="setGroupBrightness('G02', 30)">G02 30%</button>
+          <button (click)="setGroupBrightness('G02', 100)">G02 100%</button>
+        </div>
+      </div>
+
+      <div class="road-map">
+        <div
+          class="light-node"
+          *ngFor="let light of lights"
+          [class.offline]="!light.online"
+          [class.off]="light.powerState === 'OFF'"
+        >
+          <div class="lamp-glow" [style.opacity]="light.online ? light.brightness / 100 : 0.08"></div>
+          <div class="lamp-icon">{{ light.id }}</div>
+          <strong>{{ light.name }}</strong>
+          <span>{{ light.groupId }} - {{ light.brightness }}%</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Đèn</th>
+              <th>Cụm</th>
+              <th>Trạng thái</th>
+              <th>Độ sáng</th>
+              <th>Công suất</th>
+              <th>Chế độ</th>
+              <th>Điều khiển</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let light of lights">
+              <td>
+                <strong>{{ light.id }}</strong>
+                <small>{{ light.name }}</small>
+              </td>
+              <td>{{ light.groupId }}</td>
+              <td>
+                <span class="badge" [class.badge-ok]="light.online" [class.badge-error]="!light.online">
+                  {{ light.online ? 'ONLINE' : 'OFFLINE' }}
+                </span>
+              </td>
+              <td>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  [(ngModel)]="light.brightness"
+                  (change)="updateBrightness(light)"
+                  [disabled]="!light.online"
+                />
+                <span>{{ light.brightness }}%</span>
+              </td>
+              <td>{{ light.powerW }} W</td>
+              <td>{{ light.mode }}</td>
+              <td>
+                <button (click)="toggleLight(light)" [disabled]="!light.online">
+                  {{ light.powerState === 'ON' ? 'Tắt' : 'Bật' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <aside class="side-stack">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Đồng hồ nước</h2>
+        </div>
+
+        <div class="water-card" *ngFor="let meter of waterMeters">
+          <div>
+            <strong>{{ meter.id }}</strong>
+            <span>{{ meter.name }}</span>
+          </div>
+          <div class="meter-value">{{ meter.readingM3 | number: '1.2-2' }} m³</div>
+          <div class="meter-grid">
+            <span>Lưu lượng: {{ meter.flowLpm }} L/phút</span>
+            <span>Hôm nay: {{ meter.consumptionTodayM3 }} m³</span>
+            <span>Pin: {{ meter.batteryPercent }}%</span>
+            <span>Sóng: {{ meter.signalQuality }}%</span>
+          </div>
+          <p class="warning" *ngIf="meter.leakDetected || meter.reverseFlowAlarm">
+            Có cảnh báo: rò rỉ hoặc nước chảy ngược
+          </p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Cảnh báo</h2>
+        </div>
+
+        <div class="alarm-item" *ngFor="let alarm of alarms">
+          <span class="severity">{{ alarm.severity }}</span>
+          <div>
+            <strong>{{ alarm.title }}</strong>
+            <p>{{ alarm.message }}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Realtime log</h2>
+        </div>
+
+        <div class="log-item" *ngFor="let log of logs">
+          <span>{{ log.time }}</span>
+          <strong>{{ log.source }}</strong>
+          <code>{{ log.topic }}</code>
+          <p>{{ log.message }}</p>
+        </div>
+      </article>
+    </aside>
+  </section>
+</div>

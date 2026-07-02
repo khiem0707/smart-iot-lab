@@ -1,0 +1,39 @@
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: smart-iot-mqtt
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mqtt_data:/mosquitto/data
+      - mqtt_log:/mosquitto/log
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: smart-iot-postgres
+    environment:
+      POSTGRES_DB: smart_iot_lab
+      POSTGRES_USER: smart_iot
+      POSTGRES_PASSWORD: smart_iot_123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: smart-iot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  mqtt_data:
+  mqtt_log:
+  postgres_data:
+  redis_data:
