@@ -1,0 +1,86 @@
+<div class="street-scene">
+  <div class="scene-header">
+    <div>
+      <h2>Tuyến đường mô phỏng</h2>
+      <p>6 trụ đèn ảo nhận dữ liệu realtime từ simulator qua MQTT và backend.</p>
+    </div>
+
+    <div class="group-actions">
+      <button (click)="setGroupBrightness('G01', 30)">G01 30%</button>
+      <button (click)="setGroupBrightness('G01', 100)">G01 100%</button>
+      <button (click)="setGroupBrightness('G02', 30)">G02 30%</button>
+      <button (click)="setGroupBrightness('G02', 100)">G02 100%</button>
+    </div>
+  </div>
+
+  <div class="road">
+    <div class="lane lane-top"></div>
+    <div class="lane lane-bottom"></div>
+
+    <div
+      class="street-light"
+      *ngFor="let light of lights; trackBy: trackByLightId"
+      [class.offline]="!light.online"
+      [class.off]="light.powerState === 'OFF'"
+    >
+      <div class="glow" [style.opacity]="getLightOpacity(light)"></div>
+
+      <div class="pole">
+        <div class="lamp-head"></div>
+        <div class="pole-line"></div>
+        <div class="pole-base"></div>
+      </div>
+
+      <div class="light-info">
+        <strong>{{ light.id }}</strong>
+        <span>{{ getLightStatus(light) }}</span>
+        <small>{{ light.groupId }} - {{ light.powerW }}W</small>
+      </div>
+    </div>
+
+    <div class="vehicle">CAR</div>
+  </div>
+
+  <div class="light-control-grid">
+    <article
+      class="light-card"
+      *ngFor="let light of lights; trackBy: trackByLightId"
+      [class.card-offline]="!light.online"
+    >
+      <div class="light-card-header">
+        <div>
+          <strong>{{ light.name }}</strong>
+          <span>{{ light.id }} - {{ light.groupId }}</span>
+        </div>
+
+        <span class="status" [class.status-ok]="light.online" [class.status-error]="!light.online">
+          {{ light.online ? 'ONLINE' : 'OFFLINE' }}
+        </span>
+      </div>
+
+      <div class="brightness-row">
+        <label>Độ sáng</label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          [(ngModel)]="light.brightness"
+          (change)="brightnessChange.emit(light)"
+          [disabled]="!light.online"
+        />
+        <strong>{{ light.brightness }}%</strong>
+      </div>
+
+      <div class="metrics">
+        <span>Công suất: {{ light.powerW }}W</span>
+        <span>Điện áp: {{ light.voltage }}V</span>
+        <span>Dòng: {{ light.current }}A</span>
+        <span>Tiết kiệm: {{ light.savingKwhToday }} kWh</span>
+      </div>
+
+      <button class="power-button" (click)="togglePower.emit(light)" [disabled]="!light.online">
+        {{ light.powerState === 'ON' ? 'Tắt đèn' : 'Bật đèn' }}
+      </button>
+    </article>
+  </div>
+</div>

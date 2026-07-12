@@ -43,80 +43,12 @@
 
   <section class="content-grid">
     <article class="panel lighting-panel">
-      <div class="panel-header">
-        <div>
-          <h2>Sơ đồ 6 đèn ảo</h2>
-          <p>Điều khiển từng đèn hoặc theo cụm G01/G02.</p>
-        </div>
-        <div class="group-actions">
-          <button (click)="setGroupBrightness('G01', 30)">G01 30%</button>
-          <button (click)="setGroupBrightness('G01', 100)">G01 100%</button>
-          <button (click)="setGroupBrightness('G02', 30)">G02 30%</button>
-          <button (click)="setGroupBrightness('G02', 100)">G02 100%</button>
-        </div>
-      </div>
-
-      <div class="road-map">
-        <div
-          class="light-node"
-          *ngFor="let light of lights"
-          [class.offline]="!light.online"
-          [class.off]="light.powerState === 'OFF'"
-        >
-          <div class="lamp-glow" [style.opacity]="light.online ? light.brightness / 100 : 0.08"></div>
-          <div class="lamp-icon">{{ light.id }}</div>
-          <strong>{{ light.name }}</strong>
-          <span>{{ light.groupId }} - {{ light.brightness }}%</span>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Đèn</th>
-              <th>Cụm</th>
-              <th>Trạng thái</th>
-              <th>Độ sáng</th>
-              <th>Công suất</th>
-              <th>Chế độ</th>
-              <th>Điều khiển</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let light of lights">
-              <td>
-                <strong>{{ light.id }}</strong>
-                <small>{{ light.name }}</small>
-              </td>
-              <td>{{ light.groupId }}</td>
-              <td>
-                <span class="badge" [class.badge-ok]="light.online" [class.badge-error]="!light.online">
-                  {{ light.online ? 'ONLINE' : 'OFFLINE' }}
-                </span>
-              </td>
-              <td>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  [(ngModel)]="light.brightness"
-                  (change)="updateBrightness(light)"
-                  [disabled]="!light.online"
-                />
-                <span>{{ light.brightness }}%</span>
-              </td>
-              <td>{{ light.powerW }} W</td>
-              <td>{{ light.mode }}</td>
-              <td>
-                <button (click)="toggleLight(light)" [disabled]="!light.online">
-                  {{ light.powerState === 'ON' ? 'Tắt' : 'Bật' }}
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <app-street-scene
+        [lights]="lights"
+        (togglePower)="toggleLight($event)"
+        (brightnessChange)="updateBrightness($event)"
+        (groupBrightnessChange)="setGroupBrightness($event.groupId, $event.brightness)"
+      ></app-street-scene>
     </article>
 
     <aside class="side-stack">

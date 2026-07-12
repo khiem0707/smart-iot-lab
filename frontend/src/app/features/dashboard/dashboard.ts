@@ -10,11 +10,12 @@ import { RealtimeLog } from '../../core/models/realtime-log.model';
 import { WaterMeter } from '../../core/models/water-meter.model';
 import { ApiService } from '../../core/services/api.service';
 import { MockDataService } from '../../core/services/mock-data.service';
+import { StreetScene } from '../street-scene/street-scene';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, StreetScene],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

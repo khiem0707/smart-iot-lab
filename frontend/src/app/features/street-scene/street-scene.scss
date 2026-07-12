@@ -1,0 +1,285 @@
+.street-scene {
+  display: grid;
+  gap: 16px;
+}
+
+.scene-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: #667085;
+  }
+}
+
+.group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  border: 1px solid #c8d3e2;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #172033;
+  cursor: pointer;
+  font-weight: 700;
+
+  &:hover:not(:disabled) {
+    background: #eef4ff;
+    border-color: #84adff;
+  }
+
+  &:disabled {
+    color: #98a2b3;
+    cursor: not-allowed;
+  }
+}
+
+.road {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #182230 0%, #27364a 100%);
+  border: 1px solid #c8d3e2;
+}
+
+.lane {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffffff 0 36px,
+    transparent 36px 62px
+  );
+  opacity: 0.8;
+}
+
+.lane-top {
+  top: 96px;
+}
+
+.lane-bottom {
+  top: 164px;
+}
+
+.street-light {
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  justify-items: center;
+  width: 15.6%;
+  min-width: 110px;
+  height: 260px;
+  padding-top: 20px;
+  vertical-align: top;
+
+  &.offline {
+    .lamp-head {
+      background: #f97066;
+      box-shadow: none;
+    }
+
+    .glow {
+      background: #f97066;
+    }
+  }
+
+  &.off {
+    .lamp-head {
+      background: #98a2b3;
+      box-shadow: none;
+    }
+  }
+}
+
+.glow {
+  position: absolute;
+  top: 34px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #ffd95a;
+  filter: blur(26px);
+  transition: opacity 0.25s ease;
+}
+
+.pole {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+}
+
+.lamp-head {
+  width: 50px;
+  height: 24px;
+  border-radius: 24px 24px 8px 8px;
+  background: #ffd43b;
+  box-shadow: 0 0 24px rgba(255, 212, 59, 0.9);
+}
+
+.pole-line {
+  width: 6px;
+  height: 120px;
+  background: #d0d5dd;
+}
+
+.pole-base {
+  width: 44px;
+  height: 10px;
+  border-radius: 8px;
+  background: #d0d5dd;
+}
+
+.light-info {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: center;
+
+  span,
+  small {
+    color: #475467;
+    font-size: 12px;
+  }
+}
+
+.vehicle {
+  position: absolute;
+  left: 42%;
+  top: 126px;
+  z-index: 4;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #1570ef;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.light-control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.light-card {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #d9e2ef;
+  border-radius: 8px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.card-offline {
+  background: #fff8f7;
+}
+
+.light-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  span {
+    display: block;
+    color: #667085;
+    font-size: 13px;
+  }
+}
+
+.status {
+  height: fit-content;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #eef2f6;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status-ok {
+  background: #dcfae6;
+  color: #067647;
+}
+
+.status-error {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.brightness-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+
+  label {
+    color: #475467;
+    font-size: 13px;
+  }
+
+  input {
+    width: 100%;
+  }
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  color: #475467;
+  font-size: 13px;
+}
+
+.power-button {
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .light-control-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .street-light {
+    width: 32%;
+  }
+
+  .road {
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 720px) {
+  .scene-header {
+    flex-direction: column;
+  }
+
+  .light-control-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .street-light {
+    width: 49%;
+  }
+}
